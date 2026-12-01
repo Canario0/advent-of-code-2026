@@ -1,0 +1,25 @@
+# Secrets (AOC_SESSION)
+.env
+
+# Puzzle inputs: AoC asks not to publish them
+days/*/input
+
+# Go
+/bin/
+*.test
+*.out
+coverage.*
+
+# Editors
+/.idea/
+/.vscode/
+*.orig
+*.swp
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+Session.vim
+.netrwhist
+*~
+tags
+[._]*.un~
+.DS_Store

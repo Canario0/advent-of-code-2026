@@ -1,0 +1,47 @@
+package {{.Pkg}}
+
+import (
+	"os"
+	"testing"
+
+	"github.com/Canario0/advent-of-code-2026/internal/utils"
+)
+
+const example = `TODO: paste the example input here`
+
+func TestD{{.Day}}(t *testing.T) {
+	tests := []struct {
+		name    string
+		real    bool // use the real input file instead of the example
+		partTwo bool
+		want    int // 0 = answer not known yet, the case is skipped
+	}{
+		{name: "D{{.Day}}P1: Example Input", want: 0},
+		{name: "D{{.Day}}P1: Actual Input", real: true, want: 0},
+		{name: "D{{.Day}}P2: Example Input", partTwo: true, want: 0},
+		{name: "D{{.Day}}P2: Actual Input", real: true, partTwo: true, want: 0},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			input := example
+			if tc.real {
+				data, err := utils.ReadFile(utils.InputPath())
+				if os.IsNotExist(err) {
+					t.Skip("no input file, run: task input DAY={{.Day}}")
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				input = data
+			}
+			got := Solve(input, tc.partTwo)
+			if tc.want == 0 {
+				t.Skipf("expected value not set yet (got %d)", got)
+			}
+			if got != tc.want {
+				t.Errorf("got %d, want %d", got, tc.want)
+			}
+		})
+	}
+}

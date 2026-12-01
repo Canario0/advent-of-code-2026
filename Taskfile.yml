@@ -1,0 +1,37 @@
+# https://taskfile.dev
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  new:
+    desc: Crea days/dayXX desde las plantillas y descarga el input (task new DAY=1)
+    requires:
+      vars: [DAY]
+    cmds:
+      - go run ./tools/newday -day {{.DAY}}
+
+  input:
+    desc: Solo descarga el input de un día (task input DAY=1)
+    requires:
+      vars: [DAY]
+    cmds:
+      - go run ./tools/newday -day {{.DAY}} -input
+
+  test:
+    desc: Ejecuta todos los tests, o solo los de un día con DAY=N
+    cmds:
+      - '{{if .DAY}}go test -v ./days/day$(printf "%02d" {{.DAY}})/...{{else}}go test ./...{{end}}'
+
+  lint:
+    desc: go vet
+    cmds:
+      - go vet ./...
+
+  fmt:
+    desc: gofmt
+    cmds:
+      - gofmt -w .
