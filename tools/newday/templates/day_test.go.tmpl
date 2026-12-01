@@ -29,7 +29,7 @@ func TestD{{.Day}}(t *testing.T) {
 			if tc.real {
 				data, err := utils.ReadFile(utils.InputPath())
 				if os.IsNotExist(err) {
-					t.Skip("no input file, run: task input DAY={{.Day}}")
+					t.Skip("no input file, run: task input -- -day {{.Day}}")
 				}
 				if err != nil {
 					t.Fatal(err)

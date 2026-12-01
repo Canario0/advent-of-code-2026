@@ -8,23 +8,34 @@ tasks:
     silent: true
 
   new:
-    desc: Crea days/dayXX desde las plantillas y descarga el input (task new DAY=1)
-    requires:
-      vars: [DAY]
+    desc: Crea days/dayXX desde las plantillas y descarga el input (task new -- -day 1)
     cmds:
-      - go run ./tools/newday -day {{.DAY}}
+      - go run ./tools/newday {{.CLI_ARGS}}
 
   input:
-    desc: Solo descarga el input de un día (task input DAY=1)
-    requires:
-      vars: [DAY]
+    desc: Solo descarga el input de un día (task input -- -day 1)
     cmds:
-      - go run ./tools/newday -day {{.DAY}} -input
+      - go run ./tools/newday -input {{.CLI_ARGS}}
+
+  run:
+    desc: Ejecuta un día contra su input (task run -- -day 1)
+    summary: |
+      Ejecuta un día contra su input y muestra la respuesta.
+      Todo lo que va después de -- se pasa tal cual a cmd/run.
+
+        task run -- -day 1                         # parte 1 con days/dayXX/input
+        task run -- -day 1 -p2                     # parte 2
+        task run -- -day 1 -input ex.txt           # otro fichero de input
+        cat ex.txt | task run -- -day 1 --inline   # input por stdin
+        task run -- -h                             # ayuda de los flags
+    interactive: true
+    cmds:
+      - go run ./cmd/run {{.CLI_ARGS}}
 
   test:
-    desc: Ejecuta todos los tests, o solo los de un día con DAY=N
+    desc: Ejecuta todos los tests, o solo los de un día (task test -- 1)
     cmds:
-      - '{{if .DAY}}go test -v ./days/day$(printf "%02d" {{.DAY}})/...{{else}}go test ./...{{end}}'
+      - '{{if .CLI_ARGS}}go test -v ./days/day$(printf "%02d" {{.CLI_ARGS}})/...{{else}}go test ./...{{end}}'
 
   lint:
     desc: go vet

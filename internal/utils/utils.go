@@ -2,6 +2,7 @@
 package utils
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -12,6 +13,14 @@ import (
 // ReadFile returns the content of a file with Windows line endings normalised.
 func ReadFile(path string) (string, error) {
 	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	return strings.ReplaceAll(string(data), "\r\n", "\n"), nil
+}
+
+func ReadStdin() (string, error) {
+	data, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		return "", err
 	}

@@ -9,20 +9,28 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"embed"
 	"errors"
 	"flag"
 	"fmt"
+	"go/format"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"text/template"
 	"time"
 )
 
-const year = 2026
+const (
+	year         = 2026
+	registryPath = "cmd/run/days_gen.go"
+)
 
 //go:embed templates/*.tmpl
 var templates embed.FS
@@ -36,6 +44,10 @@ type data struct {
 func main() {
 	day := flag.Int("day", 0, "day to scaffold (1-25)")
 	inputOnly := flag.Bool("input", false, "only download the input")
+	flag.Usage = func() {
+		fmt.Fprintln(flag.CommandLine.Output(), "Usage: newday -day N [-input]")
+		flag.PrintDefaults()
+	}
 	flag.Parse()
 
 	if *day < 1 || *day > 25 {
@@ -46,6 +58,9 @@ func main() {
 
 	if !*inputOnly {
 		if err := scaffold(dir, d); err != nil {
+			fail(err)
+		}
+		if err := writeRegistry(); err != nil {
 			fail(err)
 		}
 	}
@@ -88,6 +103,48 @@ func scaffold(dir string, d data) error {
 		}
 		fmt.Println("created:", path)
 	}
+	return nil
+}
+
+var dayDir = regexp.MustCompile(`^day(\d{2})$`)
+
+// writeRegistry regenerates cmd/run/days_gen.go with every days/dayXX package,
+// so the runner imports new days without manual edits.
+func writeRegistry() error {
+	entries, err := os.ReadDir("days")
+	if err != nil {
+		return err
+	}
+	var days []data
+	for _, e := range entries {
+		m := dayDir.FindStringSubmatch(e.Name())
+		if !e.IsDir() || m == nil {
+			continue
+		}
+		n, _ := strconv.Atoi(m[1])
+		days = append(days, data{Day: n, Pkg: e.Name(), Year: year})
+	}
+	slices.SortFunc(days, func(a, b data) int { return a.Day - b.Day })
+
+	t, err := template.ParseFS(templates, "templates/registry.go.tmpl")
+	if err != nil {
+		return err
+	}
+	var buf bytes.Buffer
+	if err := t.Execute(&buf, days); err != nil {
+		return err
+	}
+	src, err := format.Source(buf.Bytes())
+	if err != nil {
+		return fmt.Errorf("formatting %s: %w", registryPath, err)
+	}
+	if err := os.MkdirAll(filepath.Dir(registryPath), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(registryPath, src, 0o644); err != nil {
+		return err
+	}
+	fmt.Println("updated:", registryPath)
 	return nil
 }
 
