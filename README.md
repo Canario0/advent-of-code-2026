@@ -37,8 +37,8 @@ $ task test          # every day
 $ task test DAY=1    # only one day, verbose
 ```
 
-Test cases with an expected value of `0` are skipped (and print the value
-the solution returned), so fill in `want` once you know the answer. Cases
+Test cases with an empty expected value (`want: ""`) are skipped (and print the value
+the solution returned), so fill in `want` (as a string, e.g. `"24000"`) once you know the answer. Cases
 that need the real input are skipped when the `input` file is missing.
 
 ## Repository content
