@@ -13,20 +13,20 @@ const example = `TODO: paste the example input here`
 func TestD{{.Day}}(t *testing.T) {
 	tests := []struct {
 		name    string
-		real    bool // use the real input file instead of the example
+		input   string // "" = read the real input file
 		partTwo bool
 		want    string // "" = answer not known yet, the case is skipped
 	}{
-		{name: "D{{.Day}}P1: Example Input", want: ""},
-		{name: "D{{.Day}}P1: Actual Input", real: true, want: ""},
-		{name: "D{{.Day}}P2: Example Input", partTwo: true, want: ""},
-		{name: "D{{.Day}}P2: Actual Input", real: true, partTwo: true, want: ""},
+		{name: "D{{.Day}}P1: Example Input", input: example, want: ""},
+		{name: "D{{.Day}}P1: Actual Input", want: ""},
+		{name: "D{{.Day}}P2: Example Input", input: example, partTwo: true, want: ""},
+		{name: "D{{.Day}}P2: Actual Input", partTwo: true, want: ""},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			input := example
-			if tc.real {
+			input := tc.input
+			if input == "" {
 				data, err := utils.ReadFile(utils.InputPath())
 				if os.IsNotExist(err) {
 					t.Skip("no input file, run: task input -- -day {{.Day}}")
