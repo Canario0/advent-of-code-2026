@@ -3,9 +3,11 @@ package utils
 
 import (
 	"io"
+	"iter"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -61,6 +63,11 @@ func Atoi(s string) int {
 	return n
 }
 
+// Itoa converts a int to string
+func Itoa(i int) string {
+	return strconv.Itoa(i)
+}
+
 // Ints parses every whitespace/comma separated integer of a line.
 func Ints(s string) []int {
 	fields := strings.FieldsFunc(s, func(r rune) bool {
@@ -71,4 +78,34 @@ func Ints(s string) []int {
 		out = append(out, Atoi(f))
 	}
 	return out
+}
+
+// Product yields every r-length sequence of elements of s, with repetition,
+// in lexicographic order (like Python's itertools.product(s, repeat=r)).
+func Product[T any](s []T, r int) iter.Seq[[]T] {
+	return func(yield func([]T) bool) {
+		n := len(s)
+		if r < 0 || (n == 0 && r > 0) {
+			return
+		}
+		idx := make([]int, r)
+		p := make([]T, r)
+		for {
+			for i, j := range idx {
+				p[i] = s[j]
+			}
+			if !yield(slices.Clone(p)) {
+				return
+			}
+			i := r - 1
+			for i >= 0 && idx[i] == n-1 {
+				idx[i] = 0
+				i--
+			}
+			if i < 0 {
+				return
+			}
+			idx[i]++
+		}
+	}
 }

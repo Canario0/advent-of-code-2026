@@ -6,10 +6,12 @@ import (
 	"github.com/Canario0/advent-of-code-2026/days/day01"
 	"github.com/Canario0/advent-of-code-2026/days/day02"
 	"github.com/Canario0/advent-of-code-2026/days/day03"
+	"github.com/Canario0/advent-of-code-2026/days/day05"
 )
 
 var solvers = map[int]func(input string, partTwo bool) int{
 	1: day01.Solve,
 	2: day02.Solve,
 	3: day03.Solve,
+	5: day05.Solve,
 }
